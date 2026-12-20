@@ -1,70 +1,143 @@
-# Getting Started with Create React App
+# CareerCompass — Smart AI Resume Analyzer
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+**CareerCompass** is a full-stack AI-powered resume analyzer that compares a candidate's PDF resume against a target job description using **Google Gemini**, providing an ATS score, job match percentage, missing skills, improvement suggestions, and tailored interview questions.
 
-## Available Scripts
+---
 
-In the project directory, you can run:
+## Features
 
-### `npm start`
+- **PDF Resume Parsing:** Extracts text from uploaded PDF resumes (up to 5 MB) in the backend using `pdf-parse`.
+- **AI Resume Evaluation:** Generates:
+  - ATS Score (`0–100%`)
+  - Job Match Score (`0–100%`)
+  - 2-line Profile Summary
+  - Missing Skills from the Job Description
+  - Actionable Resume Improvement Suggestions
+  - Role-specific Interview Questions
+- **User Accounts & Dashboard:** Register/Login with `bcryptjs` password hashing, view past analyses with average/latest ATS metrics, inspect full reports in a modal, and delete saved analyses.
+- **Deployment-Ready Config:** Includes SPA routing rewrites (`vercel.json` and `public/_redirects`), configurable CORS (`CORS_ORIGIN`), health check (`/api/health`), and environment templates (`.env.example`).
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+---
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Tech Stack
 
-### `npm test`
+- **Frontend:** React, React Router DOM, Tailwind CSS
+- **Backend:** Node.js, Express, Express FileUpload, Mongoose
+- **Database:** MongoDB / MongoDB Atlas
+- **AI & PDF:** Google Generative AI (`@google/generative-ai`), `pdf-parse`
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+---
 
-### `npm run build`
+## Project Structure
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```text
+resume-analyzer-frontend/
+├── AIResumeBackend/           # Express + MongoDB + Gemini API server
+│   ├── models/
+│   │   └── User.js            # User schema with embedded analysis history
+│   ├── routes/
+│   │   └── auth.js            # Register, login, user history & delete routes
+│   ├── .env.example           # Backend environment template
+│   ├── package.json
+│   └── server.js              # Express app, /api/analyze, /api/health
+├── public/
+│   ├── _redirects             # SPA fallback for Netlify / Render Static Sites
+│   └── index.html
+├── src/
+│   ├── components/
+│   │   ├── Footer.js
+│   │   └── Navbar.js
+│   ├── config/
+│   │   └── api.js             # Central API base URL helper
+│   ├── pages/
+│   │   ├── Analyzer.js        # Resume upload & AI analysis results
+│   │   ├── Dashboard.js       # Past analyses & score summary
+│   │   ├── Home.js            # Landing page
+│   │   └── Login.js           # Login / Register form
+│   ├── App.js                 # Routes & localStorage user persistence
+│   └── index.js
+├── .env.example               # Frontend environment template
+├── .gitignore
+├── package.json
+└── vercel.json                # SPA fallback for Vercel
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+---
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Local Setup
 
-### `npm run eject`
+### 1. Backend Setup (`AIResumeBackend`)
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+```powershell
+cd AIResumeBackend
+npm install
+Copy-Item .env.example .env
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+Edit `AIResumeBackend/.env` with your credentials:
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+```env
+PORT=5000
+MONGO_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/resume_analyzer?retryWrites=true&w=majority
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_MODEL=gemini-2.0-flash
+CORS_ORIGIN=*
+```
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+Start the backend server:
 
-## Learn More
+```powershell
+npm start
+```
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+### 2. Frontend Setup (Root Directory)
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+Open a new terminal in the root folder (`resume-analyzer-frontend`):
 
-### Code Splitting
+```powershell
+npm install
+Copy-Item .env.example .env
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+Edit `.env` if your backend runs on a different URL:
 
-### Analyzing the Bundle Size
+```env
+REACT_APP_API_BASE_URL=http://localhost:5000
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+Start the frontend app:
 
-### Making a Progressive Web App
+```powershell
+npm start
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+Open `http://localhost:3000` in your browser.
 
-### Advanced Configuration
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+## API Endpoints
 
-### Deployment
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Health check (`{ status, dbReady }`) |
+| `POST` | `/api/register` | Create a new user account |
+| `POST` | `/api/login` | Authenticate user and return user info |
+| `POST` | `/api/analyze` | Upload PDF resume + role + JD for Gemini analysis |
+| `GET` | `/api/user/:id` | Fetch saved analysis history for a user |
+| `DELETE` | `/api/user/:id/analysis/:analysisId` | Delete a specific analysis entry |
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+---
 
-### `npm run build` fails to minify
+## Deployment Guide
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+### 1. Backend on Render (Web Service)
+- **Root Directory:** `AIResumeBackend`
+- **Build Command:** `npm install`
+- **Start Command:** `npm start`
+- **Environment Variables:** `MONGO_URI`, `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-2.0-flash`, `CORS_ORIGIN=https://<your-vercel-domain>`
+
+### 2. Frontend on Vercel
+- **Root Directory:** `.`
+- **Build Command:** `npm run build`
+- **Output Directory:** `build`
+- **Environment Variable:** `REACT_APP_API_BASE_URL=https://<your-render-backend-url>`
